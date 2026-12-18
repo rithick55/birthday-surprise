@@ -1,8 +1,11 @@
+
 import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Music2, VolumeX, Sparkles, ArrowRight, X, Heart, RotateCcw, LockKeyhole, Gift, Images, Languages, Palette, Check } from 'lucide-react'
+import {
+  Music2, VolumeX, Sparkles, ArrowRight, X, Heart, RotateCcw,
+  LockKeyhole, Gift, Images, Languages, Palette, Check
+} from 'lucide-react'
 
-// Keep each filename matched to the real image extension in public/photos.
 const photos = [
   '/photos/photo1.webp',
   '/photos/photo2.jpg',
@@ -14,7 +17,6 @@ const photos = [
   '/photos/photo8.jpg'
 ]
 
-// A different short caption for each memory in the gallery.
 const photoSlogans = [
   '“Side by side, every moment becomes a memory.”',
   '“Your smile makes ordinary days unforgettable.”',
@@ -25,7 +27,9 @@ const photoSlogans = [
   '“Through every season, the bond stays strong.”',
   '“More memories to make, more reasons to smile.”'
 ]
+
 const tamilWish = 'இனிய பிறந்தநாள் வாழ்த்துகள், அண்ணா💕! உன் வாழ்க்கை முழுவதும் மகிழ்ச்சி, அன்பு, ஆரோக்கியம், வெற்றி என அனைத்தும் நிறைந்திருக்கட்டும். நீ நினைக்கும் ஒவ்வொரு கனவும் நனவாகி, ஒவ்வொரு நாளும் புதிய நம்பிக்கையையும் அழகான நினைவுகளையும் தரட்டும். எப்போதும் இப்படியே சிரித்துக் கொண்டும், உன் தனித்துவத்துடன் உயர்ந்தும் இரு. உனக்கான இந்த நாள் அளவற்ற சந்தோஷத்தால் நிரம்பியதாக அமையட்டும். அன்புடன் — உன் தம்பி & குடும்பம்!'
+
 const englishWish = 'Happy Birthday, Brother💕! May your life always be filled with happiness, love, good health, and success. May every dream you hold find its way to reality, and may each new day bring fresh hope and beautiful memories. Keep smiling, keep being wonderfully you, and keep reaching for the stars. Wishing you a day overflowing with joy and a year full of amazing moments. With love — your brother & family!'
 
 const palettes = [
@@ -35,186 +39,885 @@ const palettes = [
   { id: 'midnight', name: 'Midnight Celebration', colors: ['#1B1B3A', '#FFD700', '#FF4F93', '#00D4FF'] },
   { id: 'candy-mint', name: 'Candy Mint', colors: ['#00C9A7', '#FF8FAB', '#FFD166', '#845EC2', '#F4FFFB'] }
 ]
+
 function ThemePicker({ theme, setTheme }) {
   const [open, setOpen] = useState(false)
-  return <div className="theme-picker">
-    <button className="theme-trigger" onClick={() => setOpen(v => !v)} aria-expanded={open}><Palette size={16}/><span>Appearance</span></button>
-    <AnimatePresence>{open && <motion.div className="theme-panel glass" initial={{ opacity: 0, y: -8, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8, scale: .96 }}>
-      <div className="theme-panel-title">CHOOSE YOUR PARTY LOOK</div>
-      {palettes.map(p => <button key={p.id} className={`theme-option ${theme === p.id ? 'selected' : ''}`} onClick={() => { setTheme(p.id); setOpen(false) }}>
-        <span className="swatches">{p.colors.map((c, i) => <i key={i} style={{ background: c }}/>)}</span><span>{p.name}</span>{theme === p.id && <Check size={15} className="theme-check"/>}
-      </button>)}
-    </motion.div>}</AnimatePresence>
-  </div>
+
+  return (
+    <div className="theme-picker">
+      <button className="theme-trigger" onClick={() => setOpen(v => !v)} aria-expanded={open}>
+        <Palette size={16} /><span>Appearance</span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="theme-panel glass"
+            initial={{ opacity: 0, y: -8, scale: .96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: .96 }}
+          >
+            <div className="theme-panel-title">CHOOSE YOUR PARTY LOOK</div>
+            {palettes.map(p => (
+              <button
+                key={p.id}
+                className={`theme-option ${theme === p.id ? 'selected' : ''}`}
+                onClick={() => {
+                  setTheme(p.id)
+                  setOpen(false)
+                }}
+              >
+                <span className="swatches">
+                  {p.colors.map((c, i) => <i key={i} style={{ background: c }} />)}
+                </span>
+                <span>{p.name}</span>
+                {theme === p.id && <Check size={15} className="theme-check" />}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }
+
 function Fireworks({ burst = false }) {
-  return <div className={`fireworks-layer ${burst ? 'burst-now' : ''}`} aria-hidden="true">
-    {[0,1,2,3,4].map((n) => <span className={`firework firework-${n}`} key={n}>{Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--angle': `${i * 22.5}deg`, '--spark': ['#FFD166','#FF4F93','#00D4FF','#FFF1A8'][n % 4] }}/>)}</span>)}
-    {burst && <div className="screen-flash"/>}
-  </div>
+  return (
+    <div className={`fireworks-layer ${burst ? 'burst-now' : ''}`} aria-hidden="true">
+      {[0, 1, 2, 3, 4].map(n => (
+        <span className={`firework firework-${n}`} key={n}>
+          {Array.from({ length: 16 }, (_, i) => (
+            <i
+              key={i}
+              style={{
+                '--angle': `${i * 22.5}deg`,
+                '--spark': ['#FFD166', '#FF4F93', '#00D4FF', '#FFF1A8'][n % 4]
+              }}
+            />
+          ))}
+        </span>
+      ))}
+      {burst && <div className="screen-flash" />}
+    </div>
+  )
 }
+
 function GiftBlast() {
-  return <div className="gift-blast" aria-hidden="true">
-    <div className="blast-flash" />
-    {[0,1,2,3,4,5].map((n) => <span className={`blast-ring blast-ring-${n}`} key={n} style={{ '--ring-delay': `${n * 90}ms`, '--ring-color': ['#FFD166','#FF4F93','#00D4FF','#fff1a8'][n % 4] }} />)}
-    {[0,1,2,3].map((n) => <span className={`cracker cracker-${n}`} key={n}>✦</span>)}
-    {Array.from({ length: 48 }, (_, i) => <i className="blast-particle" key={i} style={{ '--particle-angle': `${i * 7.5}deg`, '--particle-delay': `${(i % 8) * 12}ms`, '--particle-color': ['#FFD166','#FF4F93','#00D4FF','#FFFFFF','#2EC4B6'][i % 5] }} />)}
-  </div>
+  return (
+    <div className="gift-blast" aria-hidden="true">
+      <div className="blast-flash" />
+      {[0, 1, 2, 3, 4, 5].map(n => (
+        <span
+          className={`blast-ring blast-ring-${n}`}
+          key={n}
+          style={{
+            '--ring-delay': `${n * 90}ms`,
+            '--ring-color': ['#FFD166', '#FF4F93', '#00D4FF', '#fff1a8'][n % 4]
+          }}
+        />
+      ))}
+      {Array.from({ length: 12 }, (_, n) => (
+        <span
+          className={`cracker cracker-${n}`}
+          key={n}
+          style={{
+            '--cracker-x': `${Math.cos(n * Math.PI / 6) * (150 + (n % 3) * 55)}px`,
+            '--cracker-y': `${Math.sin(n * Math.PI / 6) * (130 + (n % 4) * 45)}px`,
+            '--cracker-delay': `${(n % 4) * 110}ms`,
+            '--cracker-color': ['#fff1a8', '#ff4f93', '#00d4ff', '#a8ffcf'][n % 4]
+          }}
+        >✹</span>
+      ))}
+      {Array.from({ length: 48 }, (_, i) => (
+        <i
+          className="blast-particle"
+          key={i}
+          style={{
+            '--particle-angle': `${i * 7.5}deg`,
+            '--particle-delay': `${(i % 8) * 12}ms`,
+            '--particle-color': ['#FFD166', '#FF4F93', '#00D4FF', '#FFFFFF', '#2EC4B6'][i % 5]
+          }}
+        />
+      ))}
+    </div>
+  )
 }
 
 function Confetti({ count = 34 }) {
-  return <div className="confetti-layer" aria-hidden="true">{Array.from({ length: count }, (_, i) =>
-    <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--delay': `${(i % 13) * -.7}s`, '--duration': `${6 + (i % 6)}s`, '--hue': `${(i * 47) % 360}`, '--size': `${5 + (i % 5)}px` }} />
-  )}</div>
+  return (
+    <div className="confetti-layer" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <i
+          key={i}
+          style={{
+            '--x': `${(i * 37) % 100}%`,
+            '--delay': `${(i % 13) * -.7}s`,
+            '--duration': `${6 + (i % 6)}s`,
+            '--hue': `${(i * 47) % 360}`,
+            '--size': `${5 + (i % 5)}px`
+          }}
+        />
+      ))}
+    </div>
+  )
 }
+
 function Balloons({ count = 7 }) {
-  return <div className="balloon-layer" aria-hidden="true">{Array.from({ length: count }, (_, i) =>
-    <span key={i} className="balloon" style={{ '--x': `${(i * 17 + 5) % 96}%`, '--delay': `${i * -1.8}s`, '--duration': `${10 + (i % 4) * 2}s`, '--balloon': ['#ff719b','#8d7bff','#ffc66d','#55d6c2','#f48bcd'][i % 5] }} />
-  )}</div>
+  return (
+    <div className="balloon-layer" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <span
+          key={i}
+          className="balloon"
+          style={{
+            '--x': `${(i * 17 + 5) % 96}%`,
+            '--delay': `${i * -1.8}s`,
+            '--duration': `${10 + (i % 4) * 2}s`,
+            '--balloon': ['#ff719b', '#8d7bff', '#ffc66d', '#55d6c2', '#f48bcd'][i % 5]
+          }}
+        />
+      ))}
+    </div>
+  )
 }
-function MusicControl({ audioRef, playing, setPlaying, audioAvailable }) {
+
+function MusicControl({ audioRef, playing, audioAvailable }) {
   const toggle = async () => {
     const audio = audioRef.current
     if (!audio || !audioAvailable) return
+
     if (!audio.paused) {
       audio.pause()
       return
     }
+
     try {
       await audio.play()
     } catch (error) {
-      setPlaying(false)
       console.warn('Music could not be started. Check public/music/birthday.mp3', error)
     }
   }
+
   const label = !audioAvailable ? 'Add music file' : playing ? 'Music on' : 'Music off'
-  return <button className={`music-control ${playing ? 'is-playing' : ''} ${!audioAvailable ? 'music-unavailable' : ''}`} onClick={toggle} aria-label={label} aria-pressed={playing} title={!audioAvailable ? 'Add your MP3 at public/music/birthday.mp3' : label}>
-    {playing ? <Music2 size={17}/> : <VolumeX size={17}/>}<span>{label}</span>
-  </button>
+
+  return (
+    <button
+      className={`music-control ${playing ? 'is-playing' : ''} ${!audioAvailable ? 'music-unavailable' : ''}`}
+      onClick={toggle}
+      aria-label={label}
+      aria-pressed={playing}
+      title={!audioAvailable ? 'Add your MP3 at public/music/birthday.mp3' : label}
+    >
+      {playing ? <Music2 size={17} /> : <VolumeX size={17} />}
+      <span>{label}</span>
+    </button>
+  )
 }
+
 function Passcode({ onUnlock, onInteract }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState(false)
+
   const submit = e => {
-    e.preventDefault(); onInteract()
-    if (code === '2005') onUnlock()
-    else { setError(true); setCode(''); setTimeout(() => setError(false), 850) }
+    e.preventDefault()
+    onInteract()
+
+    if (code === '2005') {
+      onUnlock()
+    } else {
+      setError(true)
+      setCode('')
+      setTimeout(() => setError(false), 850)
+    }
   }
-  return <motion.main className="screen center-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -20 }}>
-    <div className="ambient-orb orb-one"/><div className="ambient-orb orb-two"/>
-    <div className="intro-card glass">
-      <div className="eyebrow"><Sparkles size={14}/> A LITTLE SURPRISE, JUST FOR YOU</div>
-      <div className="hero-star">✦</div>
-      <p className="kicker">SOMEONE SPECIAL IS CELEBRATING</p>
-      <h1 className="intro-title">A day made<br/><em>just for you.</em></h1>
-      <p className="muted intro-copy">A little journey through smiles, memories, and wishes.<br/>Ready to unwrap your surprise?</p>
-      <form onSubmit={submit} className="pass-form">
-        <label htmlFor="passcode">ENTER THE SECRET PASSCODE</label>
-        <div className={`pass-input ${error ? 'shake' : ''}`}><LockKeyhole size={17}/><input id="passcode" type="password" inputMode="numeric" maxLength="4" placeholder="••••" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))}/><button type="submit" aria-label="Unlock"><ArrowRight size={19}/></button></div>
-        <div className="error-slot">{error ? 'That’s not quite it. Try again!' : 'A four-digit key opens the magic.'}</div>
-      </form>
-      <div className="tiny-footer">MADE WITH LOVE <span>✦</span> FOR ANNA</div>
-    </div>
-  </motion.main>
+
+  return (
+    <motion.main
+      className="screen center-screen"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, y: -20 }}
+    >
+      <div className="ambient-orb orb-one" />
+      <div className="ambient-orb orb-two" />
+
+      <div className="intro-card glass">
+        <div className="eyebrow"><Sparkles size={14} /> A LITTLE SURPRISE, JUST FOR YOU</div>
+        <div className="hero-star">✦</div>
+        <p className="kicker">SOMEONE SPECIAL IS CELEBRATING</p>
+        <h1 className="intro-title">A day made<br /><em>just for you.</em></h1>
+        <p className="muted intro-copy">
+          A little journey through smiles, memories, and wishes.<br />
+          Ready to unwrap your surprise?
+        </p>
+
+        <form onSubmit={submit} className="pass-form">
+          <label htmlFor="passcode">ENTER THE SECRET PASSCODE</label>
+          <div className={`pass-input ${error ? 'shake' : ''}`}>
+            <LockKeyhole size={17} />
+            <input
+              id="passcode"
+              type="password"
+              inputMode="numeric"
+              maxLength="4"
+              placeholder="••••"
+              value={code}
+              onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
+            />
+            <button type="submit" aria-label="Unlock"><ArrowRight size={19} /></button>
+          </div>
+          <div className="error-slot">
+            {error ? 'That’s not quite it. Try again!' : 'A four-digit key opens the magic.'}
+          </div>
+        </form>
+
+        <div className="tiny-footer">MADE WITH LOVE <span>✦</span> FOR ANNA</div>
+      </div>
+    </motion.main>
+  )
 }
+
 function GiftPage({ onOpen }) {
   const [progress, setProgress] = useState(0)
   const [burst, setBurst] = useState(false)
-  const timer = useRef(null), interval = useRef(null), opened = useRef(false), pointerId = useRef(null)
-  const clearHold = () => { clearTimeout(timer.current); clearInterval(interval.current) }
+
+  const timer = useRef(null)
+  const interval = useRef(null)
+  const opened = useRef(false)
+
+  const clearHold = () => {
+    clearTimeout(timer.current)
+    clearInterval(interval.current)
+    timer.current = null
+    interval.current = null
+  }
+
   const start = e => {
     e.preventDefault()
+
     if (opened.current || timer.current) return
-    pointerId.current = e.pointerId
+
     e.currentTarget.setPointerCapture?.(e.pointerId)
     setProgress(0)
+
     const startAt = Date.now()
-    interval.current = setInterval(() => setProgress(Math.min(100, ((Date.now() - startAt) / 1500) * 100)), 20)
+
+    interval.current = setInterval(() => {
+      setProgress(Math.min(100, ((Date.now() - startAt) / 1500) * 100))
+    }, 20)
+
     timer.current = setTimeout(() => {
       opened.current = true
       clearHold()
+
       setProgress(100)
       setBurst(true)
-      onOpen()
+
+      // Trigger a short multi-pulse vibration on supported phones.
+      // The CSS screen shake below provides the visual equivalent on desktop.
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate([140, 55, 190, 55, 260, 80, 120])
+      }
+
+      // Show the blast before moving to the birthday page.
+      setTimeout(() => {
+        onOpen()
+      }, 2200)
+
     }, 1500)
   }
+
   const stop = () => {
     if (opened.current) return
+
     clearHold()
-    timer.current = null
-    pointerId.current = null
     setProgress(0)
   }
-  useEffect(() => () => clearHold(), [])
-  return <motion.main className={`screen center-screen gift-stage ${burst ? 'gift-stage-burst' : ''}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: .96 }}>
-    <Confetti count={burst ? 150 : 65}/><Balloons count={burst ? 22 : 11}/><Fireworks burst={burst}/>
-    {burst && <GiftBlast/>}
-    <div className="stage-heading"><div className="eyebrow"><Gift size={14}/> YOUR SURPRISE AWAITS</div><h2>Something wonderful<br/><em>is waiting inside.</em></h2><p className="muted">Press and hold the gift to unwrap your surprise.</p></div>
-    <button className={`gift-button ${burst ? 'gift-opened' : ''}`} onPointerDown={start} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onContextMenu={e => e.preventDefault()} aria-label="Press and hold to open the gift">
-      <div className="gift-glow"/><div className="gift-bow"><i/><b/></div><div className="gift-lid"/><div className="gift-box"><span/><i/></div>
-      <div className="gift-spark spark-a">✦</div><div className="gift-spark spark-b">✧</div>
-      <div className="hold-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle className="progress-ring" cx="50" cy="50" r="46" style={{ strokeDashoffset: 289 - progress * 2.89 }}/></svg><span>{Math.round(progress)}%</span></div>
-    </button>
-    <p className="hold-caption">{burst ? 'SURPRISE UNLOCKED!' : progress > 0 ? 'KEEP HOLDING…' : '1.5 SECONDS OF MAGIC'}</p>
-  </motion.main>
-}
-function Celebration({ onExplore }) {
-  return <motion.main className="screen celebration-screen" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: .98 }}>
-    <Confetti count={58}/><Balloons count={12}/>
-    <div className="celebration-content">
-      <div className="eyebrow"><Sparkles size={14}/> TODAY IS ALL ABOUT YOU</div>
-      <h1 className="birthday-title">HAPPY BIRTHDAY<br/><em>THARUNKARTHICK!</em></h1>
-      <p className="birthday-subtitle">Another year. More dreams. A thousand reasons to celebrate you.</p>
-      <div className="cake-wrap">
-        <div className="cake-aura"/><div className="candles"><span/><span/><span/></div>
-        <div className="flames"><i/><i/><i/></div>
-        <div className="cake-top"/><div className="cake-middle"/><div className="cake-bottom"/><div className="cake-plate"/>
-        <div className="cake-sprinkles">✦　·　✧　·　✦</div>
+
+  useEffect(() => {
+    return () => clearHold()
+  }, [])
+
+  return (
+    <motion.main
+      className={`screen center-screen gift-stage ${burst ? 'gift-stage-burst' : ''}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: .96 }}
+    >
+      <Confetti count={burst ? 160 : 45} />
+      <Balloons count={burst ? 20 : 8} />
+      <Fireworks burst={burst} />
+
+      {burst && <GiftBlast />}
+
+      <div className="stage-heading">
+        <div className="eyebrow">
+          <Gift size={14} /> YOUR SURPRISE AWAITS
+        </div>
+
+        <h2>
+          Something wonderful<br />
+          <em>is waiting inside.</em>
+        </h2>
+
+        <p className="muted">
+          Press and hold the gift to unwrap your surprise.
+        </p>
       </div>
-      <div className="wish-tag"><Heart size={14} fill="currentColor"/> WISH BIG. LAUGH LOUD. SHINE ALWAYS.</div>
-      <button className="primary-button" onClick={onExplore}>Explore Your Memories <ArrowRight size={17}/></button>
-    </div>
-  </motion.main>
+
+      <button
+        className={`gift-button ${burst ? 'gift-opened' : ''}`}
+        onPointerDown={start}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        onLostPointerCapture={stop}
+        onContextMenu={e => e.preventDefault()}
+        aria-label="Press and hold to open the gift"
+      >
+        <div className="gift-glow" />
+
+        <div className="gift-bow">
+          <i />
+          <b />
+        </div>
+
+        <div className="gift-lid" />
+
+        <div className="gift-box">
+          <span />
+          <i />
+        </div>
+
+        <div className="gift-spark spark-a">✦</div>
+        <div className="gift-spark spark-b">✧</div>
+
+        <div className="hold-ring">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="46" />
+
+            <circle
+              className="progress-ring"
+              cx="50"
+              cy="50"
+              r="46"
+              style={{
+                strokeDashoffset: 289 - progress * 2.89
+              }}
+            />
+          </svg>
+
+          <span>{Math.round(progress)}%</span>
+        </div>
+      </button>
+
+      <p className="hold-caption">
+        {burst
+          ? 'SURPRISE UNLOCKED!'
+          : progress > 0
+            ? 'KEEP HOLDING…'
+            : '1.5 SECONDS OF MAGIC'}
+      </p>
+    </motion.main>
+  )
 }
+
+/* Birthday celebration automatically runs through all cake animations. */
+function Celebration({ onExplore }) {
+  const [phase, setPhase] = useState('lit')
+  const [reminder, setReminder] = useState(0)
+  const [showCutPopup, setShowCutPopup] = useState(false)
+  const [cutEnabled, setCutEnabled] = useState(false)
+  const [cutProgress, setCutProgress] = useState(0)
+
+  const cakeRef = useRef(null)
+  const dragStart = useRef(null)
+  const finished = useRef(false)
+
+  // Remind him every five seconds until he blows the candles.
+  useEffect(() => {
+    if (phase !== 'lit') return
+
+    const timer = setInterval(() => {
+      setReminder(v => v + 1)
+    }, 5000)
+
+    return () => clearInterval(timer)
+  }, [phase])
+
+  // Blow candles only after clicking the button.
+  const blowCandles = () => {
+    if (phase !== 'lit') return
+
+    setPhase('blown')
+
+    setTimeout(() => {
+      setShowCutPopup(true)
+    }, 1400)
+  }
+
+  // Open cake cutting.
+  const startCutting = () => {
+    setShowCutPopup(false)
+    setCutEnabled(true)
+    setPhase('cutting')
+  }
+
+  const getPointerPosition = e => {
+    const rect = cakeRef.current.getBoundingClientRect()
+
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    }
+  }
+
+  // Start dragging across the cake.
+  const handleCutStart = e => {
+    if (!cutEnabled || phase !== 'cutting') return
+
+    e.preventDefault()
+
+    e.currentTarget.setPointerCapture?.(e.pointerId)
+
+    dragStart.current = getPointerPosition(e)
+    setCutProgress(0)
+  }
+
+  const handleCutMove = e => {
+    if (!dragStart.current || phase !== 'cutting') return
+
+    const current = getPointerPosition(e)
+
+    const distance = Math.hypot(
+      current.x - dragStart.current.x,
+      current.y - dragStart.current.y
+    )
+
+    setCutProgress(Math.min(100, distance * 1.5))
+  }
+
+  // Finish cutting.
+  const handleCutEnd = e => {
+    if (!dragStart.current || phase !== 'cutting') return
+
+    // Measure the final pointer position here; React state may not have
+    // committed the last pointer-move update before pointer-up.
+    const end = getPointerPosition(e)
+    const distance = Math.hypot(
+      end.x - dragStart.current.x,
+      end.y - dragStart.current.y
+    )
+    const completed = distance >= 24 || cutProgress >= 35
+    dragStart.current = null
+
+    if (!completed) {
+      setCutProgress(0)
+      return
+    }
+
+    setCutEnabled(false)
+    setPhase('slice')
+
+    // Slice travels toward the viewer, then visibly receives one bite.
+    window.setTimeout(() => {
+      setPhase('bite')
+      window.setTimeout(() => setPhase('flash'), 1250)
+    }, 1850)
+  }
+
+  // One flash, then move to the gallery after three seconds.
+  useEffect(() => {
+    if (phase !== 'flash' || finished.current) return
+
+    finished.current = true
+
+    const timer = setTimeout(() => {
+      onExplore()
+    }, 3000)
+
+    return () => clearTimeout(timer)
+  }, [phase, onExplore])
+
+  return (
+    <motion.main
+      className={`screen celebration-screen cake-phase-${phase}`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: .96 }}
+    >
+      <Confetti count={phase === 'flash' ? 180 : 55} />
+      <Balloons count={phase === 'flash' ? 20 : 10} />
+
+      <Fireworks burst={phase === 'flash'} />
+
+      {phase === 'flash' && (
+        <div className="birthday-final-flash" />
+      )}
+
+      <div className="celebration-content">
+
+        <div className="eyebrow">
+          <Sparkles size={14} /> TODAY IS ALL ABOUT YOU
+        </div>
+
+        <h1 className="birthday-title">
+          HAPPY 21ST BIRTHDAY<br />
+          <em>THARUNKARTHICK!</em>
+        </h1>
+
+        <p className="birthday-subtitle">
+          Another year. More dreams. A thousand reasons to celebrate you.
+        </p>
+
+        {/* CAKE */}
+
+        <div
+          className={`cake-wrap interactive-cake ${cutEnabled ? 'cake-ready-to-cut' : ''}`}
+          ref={cakeRef}
+          onPointerDown={handleCutStart}
+          onPointerMove={handleCutMove}
+          onPointerUp={handleCutEnd}
+          onPointerCancel={handleCutEnd}
+        >
+
+          <div className="cake-aura" />
+
+          <div className="cake-candles">
+            {Array.from({ length: 5 }, (_, i) => (
+              <span className="candle" key={i}>
+                <i className="candle-flame" />
+              </span>
+            ))}
+          </div>
+
+          <div className="cake-flames">
+            {Array.from({ length: 5 }, (_, i) => (
+              <i key={i} />
+            ))}
+          </div>
+
+          <div className="cake-top">
+            <span className="cake-decoration">✦ ✧ ✦</span>
+          </div>
+
+          <div className="cake-middle">
+            <span>HAPPY</span>
+          </div>
+
+          <div className="cake-bottom">
+            <span>21</span>
+          </div>
+
+          <div className="cake-plate" />
+
+          {(phase === 'cutting' ||
+            phase === 'slice' ||
+            phase === 'bite') && (
+            <div className="interactive-cut-line" />
+          )}
+
+          {/* ONLY ONE FLYING SLICE */}
+
+          {(phase === 'slice' || phase === 'bite') && (
+            <div className="flying-cake-slice">
+              <div className="flying-slice-cream" />
+              <span>🍰</span>
+            </div>
+          )}
+
+        </div>
+
+        {/* MESSAGES */}
+
+        <div className="cake-message" aria-live="polite">
+
+          {phase === 'lit' && (
+            <>
+              🕯️ Make a wish! Blow out your birthday candles!
+
+              {reminder > 0 && (
+                <div className="blow-reminder">
+                  Your birthday wish is waiting! 💕
+                </div>
+              )}
+            </>
+          )}
+
+          {phase === 'blown' &&
+            '✨ Your birthday wish is on its way!'}
+
+          {phase === 'cutting' &&
+            '👇 Drag your finger across the cake to cut it!'}
+
+          {phase === 'slice' &&
+            '🎂 Your special slice is coming towards you!'}
+
+          {phase === 'bite' &&
+            '😋 Enjoy your birthday cake! One special bite!'}
+
+          {phase === 'flash' &&
+            '🎉 HAPPY BIRTHDAY, THARUNKARTHICK! 🎉'}
+
+        </div>
+
+        {/* BLOW BUTTON */}
+
+        {phase === 'lit' && (
+          <button
+            className="blow-candles-button"
+            onClick={blowCandles}
+          >
+            🌬️ Blow Out Candles
+          </button>
+        )}
+
+        <div className="wish-tag">
+          <Heart size={14} fill="currentColor" />
+          WISH BIG. LAUGH LOUD. SHINE ALWAYS.
+        </div>
+
+      </div>
+
+      {/* CUTTING POPUP */}
+
+      <AnimatePresence>
+        {showCutPopup && (
+          <motion.div
+            className="cake-popup-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="cake-popup glass"
+              initial={{ scale: .7, y: 30, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: .7, opacity: 0 }}
+            >
+              <div className="popup-cake-icon">🎂</div>
+
+              <h2>Time to cut your cake!</h2>
+
+              <p>
+                Your birthday wish is made.
+                Now it's time to cut your special cake!
+              </p>
+
+              <button
+                className="primary-button"
+                onClick={startCutting}
+              >
+                Let's Cut the Cake ✨
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+    </motion.main>
+  )
+}
+
 function Gallery({ onContinue }) {
   const [active, setActive] = useState(null)
   const [loaded, setLoaded] = useState({})
+  const [viewed, setViewed] = useState([])
+
+  const allViewed = viewed.length === photos.length
+
+  const openPhoto = index => {
+    setActive(index)
+    setViewed(previous => previous.includes(index) ? previous : [...previous, index])
+  }
+
   useEffect(() => {
-    const close = e => { if (e.key === 'Escape') setActive(null) }
-    window.addEventListener('keydown', close); return () => window.removeEventListener('keydown', close)
+    const close = e => {
+      if (e.key === 'Escape') setActive(null)
+      if (e.key === 'ArrowRight') setActive(current =>
+        current === null ? null : (current + 1) % photos.length
+      )
+      if (e.key === 'ArrowLeft') setActive(current =>
+        current === null ? null : (current - 1 + photos.length) % photos.length
+      )
+    }
+
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
   }, [])
-  return <motion.main className="screen gallery-screen" initial={{ opacity: 0, x: 25 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -25 }}>
-    <div className="gallery-head"><div className="eyebrow"><Images size={14}/> THE LITTLE THINGS WE KEEP</div><h2>Moments worth <em>keeping.</em></h2><p className="muted">Eight little windows into the memories that make life beautiful.</p></div>
-    <div className="photo-grid">{photos.map((src, i) => <motion.button className={`photo-frame ${i === 0 ? 'photo-frame-first' : ''}`} key={src} onClick={() => setActive(i)} whileHover={{ y: -6, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: .97 }}>
-      <div className="photo-inner">{!loaded[i] && <div className="photo-placeholder"><span className="photo-number">0{i + 1}</span><span className="placeholder-icon">✧</span><small>YOUR MEMORY HERE</small></div>}<img src={src} alt={`Memory ${i + 1}`} onLoad={() => setLoaded(v => ({ ...v, [i]: true }))} onError={e => { e.currentTarget.style.display = 'none' }}/></div><span className="frame-caption">MEMORY {String(i + 1).padStart(2, '0')}</span>
-    </motion.button>)}</div>
-    <button className="primary-button gallery-next" onClick={onContinue}>Continue to Birthday Wishes <ArrowRight size={17}/></button>
-    <AnimatePresence>{active !== null && <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setActive(null)}>
-      <Confetti count={22}/><Balloons count={5}/>
-      <motion.div className="photo-modal glass" initial={{ scale: .78, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} exit={{ scale: .85, opacity: 0 }} onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={() => setActive(null)} aria-label="Close"><X size={20}/></button>
-        <div className="modal-photo" style={{ "--modal-image": `url("${photos[active]}")` }}>{loaded[active] ? <img src={photos[active]} alt={`Memory ${active + 1}`}/> : <div className="modal-empty"><span>✧</span><p>Your photo goes here</p><small>PHOTO {active + 1}</small></div>}</div>
-        <p className="modal-slogan">{photoSlogans[active]}</p>
-      </motion.div>
-    </motion.div>}</AnimatePresence>
-  </motion.main>
+
+  return (
+    <motion.main
+      className="screen gallery-screen"
+      initial={{ opacity: 0, x: 25 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -25 }}
+    >
+      <div className="gallery-head">
+        <div className="eyebrow"><Images size={14} /> THE LITTLE THINGS WE KEEP</div>
+        <h2>Moments worth <em>keeping.</em></h2>
+        <p className="muted">Eight little windows into the memories that make life beautiful.</p>
+        <div className="gallery-counter">
+          {viewed.length} / 8 MEMORIES VIEWED
+        </div>
+      </div>
+
+      <div className="photo-grid">
+        {photos.map((src, i) => (
+          <motion.button
+            className={`photo-frame ${i === 0 ? 'photo-frame-first' : ''} ${viewed.includes(i) ? 'photo-viewed' : ''}`}
+            key={src}
+            onClick={() => openPhoto(i)}
+            whileHover={{ y: -5, rotate: i % 2 ? 1 : -1 }}
+            whileTap={{ scale: .97 }}
+          >
+            <div className="photo-inner">
+              {!loaded[i] && (
+                <div className="photo-placeholder">
+                  <span className="photo-number">0{i + 1}</span>
+                  <span className="placeholder-icon">✧</span>
+                  <small>YOUR MEMORY HERE</small>
+                </div>
+              )}
+              <img
+                src={src}
+                alt={`Memory ${i + 1}`}
+                onLoad={() => setLoaded(v => ({ ...v, [i]: true }))}
+                onError={e => {
+                  e.currentTarget.style.display = 'none'
+                }}
+              />
+              {viewed.includes(i) && <span className="viewed-check"><Check size={14} /></span>}
+            </div>
+
+            <span className="frame-caption">MEMORY {String(i + 1).padStart(2, '0')}</span>
+            <span className="photo-card-slogan">{photoSlogans[i]}</span>
+          </motion.button>
+        ))}
+      </div>
+
+      <div className="gallery-lock-message">
+        {allViewed
+          ? '✨ All eight memories unlocked! You can continue.'
+          : `Open all eight photos to unlock the birthday wishes. ${8 - viewed.length} remaining.`}
+      </div>
+
+      <button
+        className={`primary-button gallery-next ${!allViewed ? 'button-locked' : ''}`}
+        onClick={() => allViewed && onContinue()}
+        disabled={!allViewed}
+        aria-disabled={!allViewed}
+      >
+        {allViewed ? 'Continue to Birthday Wishes' : `View all 8 photos (${viewed.length}/8)`}
+        {allViewed ? <ArrowRight size={17} /> : <LockKeyhole size={16} />}
+      </button>
+
+      <AnimatePresence>
+        {active !== null && (
+          <motion.div
+            className="modal-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActive(null)}
+          >
+            <Confetti count={22} />
+            <Balloons count={5} />
+
+            <motion.div
+              className="photo-modal glass"
+              initial={{ scale: .78, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: .85, opacity: 0 }}
+              onClick={e => e.stopPropagation()}
+            >
+              <button
+                className="modal-close"
+                onClick={() => setActive(null)}
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
+
+              <div className="modal-photo" style={{ '--modal-image': `url("${photos[active]}")` }}>
+                {loaded[active]
+                  ? <img src={photos[active]} alt={`Memory ${active + 1}`} />
+                  : (
+                    <div className="modal-empty">
+                      <span>✧</span>
+                      <p>Your photo goes here</p>
+                      <small>PHOTO {active + 1}</small>
+                    </div>
+                  )}
+              </div>
+
+              <p className="modal-slogan">{photoSlogans[active]}</p>
+
+              <div className="modal-navigation">
+                <button onClick={() => setActive((active - 1 + photos.length) % photos.length)}>
+                  ← Previous
+                </button>
+                <span>{active + 1} / 8</span>
+                <button onClick={() => setActive((active + 1) % photos.length)}>
+                  Next →
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.main>
+  )
 }
+
 function Wishes({ onReplay }) {
   const [language, setLanguage] = useState('ta')
-  return <motion.main className="screen wishes-screen" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-    <Confetti count={42}/><Balloons count={9}/>
-    <button className="language-toggle" onClick={() => setLanguage(v => v === 'ta' ? 'en' : 'ta')}><Languages size={16}/><span>{language === 'ta' ? 'English' : 'தமிழ்'}</span></button>
-    <div className="wishes-card glass">
-      <div className="wishes-icon">✦</div><div className="eyebrow">A NOTE FROM THE HEART</div>
-      <h2 className={language === 'ta' ? 'tamil-heading' : 'english-heading'}>{language === 'ta' ? 'அன்பான வாழ்த்துகள்' : 'With all our love'}</h2>
-      <h3>THARUNKARTHICK</h3>
-      <div className="wish-divider"><span>✧</span></div>
-      <p className={`wish-message ${language === 'ta' ? 'tamil' : ''}`}>{language === 'ta' ? tamilWish : englishWish}</p>
-      <div className="signature">ALWAYS CHEERING FOR YOU <Heart size={14} fill="currentColor"/></div>
-      <button className="replay-button" onClick={onReplay}><RotateCcw size={16}/> Replay the surprise</button>
-    </div>
-  </motion.main>
+
+  return (
+    <motion.main
+      className="screen wishes-screen"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+    >
+      <Confetti count={42} />
+      <Balloons count={9} />
+
+      <button
+        className="language-toggle"
+        onClick={() => setLanguage(v => v === 'ta' ? 'en' : 'ta')}
+      >
+        <Languages size={16} />
+        <span>{language === 'ta' ? 'English' : 'தமிழ்'}</span>
+      </button>
+
+      <div className="wishes-card glass">
+        <div className="wishes-icon">✦</div>
+        <div className="eyebrow">A NOTE FROM THE HEART</div>
+
+        <h2 className={language === 'ta' ? 'tamil-heading' : 'english-heading'}>
+          {language === 'ta' ? 'அன்பான வாழ்த்துகள்' : 'With all our love'}
+        </h2>
+
+        <h3>THARUNKARTHICK</h3>
+        <div className="wish-divider"><span>✧</span></div>
+
+        <p className={`wish-message ${language === 'ta' ? 'tamil' : ''}`}>
+          {language === 'ta' ? tamilWish : englishWish}
+        </p>
+
+        <div className="signature">
+          ALWAYS CHEERING FOR YOU <Heart size={14} fill="currentColor" />
+        </div>
+
+        <button className="replay-button" onClick={onReplay}>
+          <RotateCcw size={16} /> Replay the surprise
+        </button>
+      </div>
+    </motion.main>
+  )
 }
+
 export default function App() {
   const [stage, setStage] = useState(0)
   const [playing, setPlaying] = useState(false)
@@ -225,6 +928,7 @@ export default function App() {
   const startMusic = async () => {
     const audio = audioRef.current
     if (!audio) return
+
     try {
       await audio.play()
       setPlaying(true)
@@ -233,31 +937,59 @@ export default function App() {
       console.warn('Music could not be started. Add public/music/birthday.mp3', error)
     }
   }
-  const toggleMusic = async () => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (!audio.paused) {
-      audio.pause()
-      setPlaying(false)
-    } else {
-      await startMusic()
-    }
+
+  const unlock = () => setStage(1)
+
+  const replay = () => {
+    setStage(0)
+    if (audioRef.current) audioRef.current.pause()
   }
-  const unlock = () => { setStage(1) }
-  const replay = () => { setStage(0); setPlaying(false); if (audioRef.current) audioRef.current.pause() }
+
+  const goToGallery = () => setStage(3)
+
   const stages = [
-    <Passcode key="pass" onUnlock={unlock} onInteract={startMusic}/>,
-    <GiftPage key="gift" onOpen={() => window.setTimeout(() => setStage(2), 2700)}/>,
-    <Celebration key="celebrate" onExplore={() => setStage(3)}/>,
-    <Gallery key="gallery" onContinue={() => setStage(4)}/>,
-    <Wishes key="wishes" onReplay={replay}/>
+    <Passcode key="pass" onUnlock={unlock} onInteract={startMusic} />,
+    <GiftPage key="gift" onOpen={() => setStage(2)} />,
+    <Celebration key="celebrate" onExplore={goToGallery} />,
+    <Gallery key="gallery" onContinue={() => setStage(4)} />,
+    <Wishes key="wishes" onReplay={replay} />
   ]
-  return <div className="app-shell" data-theme={theme}>
-    <audio ref={audioRef} src="/music/birthday.mp3" loop preload="auto" onCanPlay={() => setAudioAvailable(true)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => { setAudioAvailable(false); setPlaying(false) }} />
-    <div className="top-brand"><span className="brand-mark">✦</span> ANNA's <span className="brand-line"/> BIRTHDAY EDITION</div>
-    <MusicControl audioRef={audioRef} playing={playing} setPlaying={setPlaying} audioAvailable={audioAvailable}/>
-    <ThemePicker theme={theme} setTheme={setTheme}/>
-    <AnimatePresence mode="wait">{stages[stage]}</AnimatePresence>
-    <div className="bottom-note">A MOMENT MADE TO CELEBRATE YOU <span>✦</span> {String(stage + 1).padStart(2, '0')} / 05</div>
-  </div>
+
+  return (
+    <div className="app-shell" data-theme={theme}>
+      <audio
+        ref={audioRef}
+        src="/music/birthday.mp3"
+        loop
+        preload="auto"
+        onCanPlay={() => setAudioAvailable(true)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setAudioAvailable(false)
+          setPlaying(false)
+        }}
+      />
+
+      <div className="top-brand">
+        <span className="brand-mark">✦</span> ANNA's <span className="brand-line" /> BIRTHDAY EDITION
+      </div>
+
+      <MusicControl
+        audioRef={audioRef}
+        playing={playing}
+        audioAvailable={audioAvailable}
+      />
+
+      <ThemePicker theme={theme} setTheme={setTheme} />
+
+      <AnimatePresence mode="wait">
+        {stages[stage]}
+      </AnimatePresence>
+
+      <div className="bottom-note">
+        A MOMENT MADE TO CELEBRATE YOU <span>✦</span> {String(stage + 1).padStart(2, '0')} / 05
+      </div>
+    </div>
+  )
 }
