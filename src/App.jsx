@@ -734,6 +734,13 @@ function Gallery({ onContinue }) {
   const touchStart = useRef(null)
   const allViewed = viewed.length === photos.length
 
+  useEffect(() => {
+    if (active === null && !showNext) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [active, showNext])
+
   const navigate = delta => {
     setDirection(delta)
     if (active === null) return
@@ -835,7 +842,7 @@ function Gallery({ onContinue }) {
         {allViewed ? <ArrowRight size={17} /> : <LockKeyhole size={16} />}
       </button>
 
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {showNext && (
           <motion.div className="memory-confirm-backdrop" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}>
             <motion.div className="memory-confirm" role="dialog" aria-modal="true" aria-labelledby="memory-confirm-title"
@@ -850,8 +857,8 @@ function Gallery({ onContinue }) {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
-      <AnimatePresence>
+      </AnimatePresence>, document.body)}
+      {createPortal(<AnimatePresence>
         {active !== null && (
           <motion.div
             className="modal-backdrop"
@@ -865,6 +872,7 @@ function Gallery({ onContinue }) {
 
             <motion.div
               className="photo-modal glass"
+              role="dialog" aria-modal="true" aria-label={`Memory ${active + 1} of 8`}
               initial={{ scale: .78, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: .85, opacity: 0 }}
@@ -927,7 +935,7 @@ function Gallery({ onContinue }) {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </motion.main>
   )
 }
