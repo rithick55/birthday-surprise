@@ -1,6 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import {
   Music2, VolumeX, Sparkles, ArrowRight, X, Heart, RotateCcw,
   LockKeyhole, Gift, Images, Languages, Palette, Check
@@ -349,7 +350,7 @@ function GiftPage({ onOpen }) {
       <Balloons count={burst ? 20 : 8} />
       <Fireworks burst={burst} />
 
-      {burst && <GiftBlast />}
+      {burst && createPortal(<GiftBlast />, document.body)}
 
       <div className="stage-heading">
         <div className="eyebrow">
@@ -432,7 +433,9 @@ function Celebration({ onExplore }) {
 
   const cakeRef = useRef(null)
   const dragStart = useRef(null)
-  const finished = useRef(false)
+  const timers = useRef([])
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const later = (fn, ms) => { timers.current.push(window.setTimeout(fn, ms)) }
 
   // Remind him every five seconds until he blows the candles.
   useEffect(() => {
@@ -451,9 +454,7 @@ function Celebration({ onExplore }) {
 
     setPhase('blown')
 
-    setTimeout(() => {
-      setShowCutPopup(true)
-    }, 1400)
+    later(() => setShowCutPopup(true), 1000)
   }
 
   // Open cake cutting.
@@ -520,22 +521,16 @@ function Celebration({ onExplore }) {
     setPhase('slice')
 
     // Slice travels toward the viewer, then visibly receives one bite.
-    window.setTimeout(() => {
+    later(() => {
       setPhase('bite')
-      window.setTimeout(() => setPhase('flash'), 1250)
-    }, 1850)
+      later(() => setPhase('cream'), 1100)
+    }, 1700)
   }
 
-  // One flash, then move to the gallery after three seconds.
+  // Cream spreads over the screen before the gallery opens.
   useEffect(() => {
-    if (phase !== 'flash' || finished.current) return
-
-    finished.current = true
-
-    const timer = setTimeout(() => {
-      onExplore()
-    }, 3000)
-
+    if (phase !== 'cream') return
+    const timer = window.setTimeout(() => onExplore(), 2600)
     return () => clearTimeout(timer)
   }, [phase, onExplore])
 
@@ -583,19 +578,19 @@ function Celebration({ onExplore }) {
 
           <div className="cake-aura" />
 
-          <div className="cake-candles">
+          {phase === 'lit' && <div className="cake-candles">
             {Array.from({ length: 5 }, (_, i) => (
               <span className="candle" key={i}>
                 <i className="candle-flame" />
               </span>
             ))}
-          </div>
+          </div>}
 
-          <div className="cake-flames">
+          {phase === 'lit' && <div className="cake-flames">
             {Array.from({ length: 5 }, (_, i) => (
               <i key={i} />
             ))}
-          </div>
+          </div>}
 
           <div className="cake-top">
             <span className="cake-decoration">✦ ✧ ✦</span>
@@ -656,8 +651,7 @@ function Celebration({ onExplore }) {
           {phase === 'bite' &&
             '😋 Enjoy your birthday cake! One special bite!'}
 
-          {phase === 'flash' &&
-            '🎉 HAPPY BIRTHDAY, THARUNKARTHICK! 🎉'}
+          {phase === 'cream' && '🎂 A sweet surprise awaits!'}
 
         </div>
 
@@ -678,6 +672,24 @@ function Celebration({ onExplore }) {
         </div>
 
       </div>
+
+      {phase === 'cream' && createPortal(
+        <div className="cake-cream-transition" aria-hidden="true">
+          <svg viewBox="0 0 400 800" preserveAspectRatio="none" className="cream-sheet">
+            <defs>
+              <linearGradient id="creamFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#fff9e9" />
+                <stop offset="55%" stopColor="#ffe2ed" />
+                <stop offset="100%" stopColor="#ffc4d8" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#creamFill)" d="M0 0 H400 V800 H0 Z" />
+            <path fill="#f6b4cf" d="M0 0 H400 V105 Q375 150 355 105 Q338 75 326 155 Q310 215 292 150 Q275 95 255 145 Q238 195 220 125 Q200 90 182 175 Q165 225 145 155 Q125 105 105 145 Q88 185 70 120 Q50 80 30 145 Q15 175 0 130 Z" />
+            <path fill="#fffaf2" opacity=".8" d="M0 0 H400 V75 Q370 120 350 80 Q330 55 315 115 Q295 160 280 100 Q260 70 240 110 Q220 145 205 95 Q185 60 165 125 Q145 160 125 100 Q100 65 80 110 Q60 140 40 90 Q20 60 0 100 Z" />
+          </svg>
+          <div className="cream-transition-title">Sweet memories ✨</div>
+        </div>, document.body
+      )}
 
       {/* CUTTING POPUP */}
 
@@ -724,9 +736,20 @@ function Gallery({ onContinue }) {
   const [loaded, setLoaded] = useState({})
   const [viewed, setViewed] = useState([])
 
+  const [direction, setDirection] = useState(1)
+  const touchStart = useRef(null)
   const allViewed = viewed.length === photos.length
 
+  const navigate = delta => {
+    setDirection(delta)
+    if (active === null) return
+    const next = (active + delta + photos.length) % photos.length
+    setActive(next)
+    setViewed(previous => previous.includes(next) ? previous : [...previous, next])
+  }
+
   const openPhoto = index => {
+    setDirection(1)
     setActive(index)
     setViewed(previous => previous.includes(index) ? previous : [...previous, index])
   }
@@ -734,17 +757,13 @@ function Gallery({ onContinue }) {
   useEffect(() => {
     const close = e => {
       if (e.key === 'Escape') setActive(null)
-      if (e.key === 'ArrowRight') setActive(current =>
-        current === null ? null : (current + 1) % photos.length
-      )
-      if (e.key === 'ArrowLeft') setActive(current =>
-        current === null ? null : (current - 1 + photos.length) % photos.length
-      )
+      if (e.key === 'ArrowRight') navigate(1)
+      if (e.key === 'ArrowLeft') navigate(-1)
     }
 
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [])
+  }, [active])
 
   return (
     <motion.main
@@ -821,7 +840,7 @@ function Gallery({ onContinue }) {
             exit={{ opacity: 0 }}
             onClick={() => setActive(null)}
           >
-            <Confetti count={22} />
+            <Confetti count={35} />
             <Balloons count={5} />
 
             <motion.div
@@ -839,7 +858,23 @@ function Gallery({ onContinue }) {
                 <X size={20} />
               </button>
 
-              <div className="modal-photo" style={{ '--modal-image': `url("${photos[active]}")` }}>
+              <div className="modal-photo gallery-cinematic"
+                onTouchStart={e => { touchStart.current = e.touches[0].clientX }}
+                onTouchEnd={e => {
+                  if (touchStart.current === null) return
+                  const dx = e.changedTouches[0].clientX - touchStart.current
+                  touchStart.current = null
+                  if (Math.abs(dx) > 55) navigate(dx < 0 ? 1 : -1)
+                }}>
+                <div className="memory-burst" key={`burst-${active}`} aria-hidden="true">
+                  {Array.from({ length: 24 }, (_, i) => (
+                    <i key={i} style={{ '--a': `${i * 15}deg`, '--c': ['#ffd77a', '#ff82c7', '#9eeaff', '#fff'][i % 4], '--d': `${(i % 4) * 25}ms` }} />
+                  ))}
+                </div>
+                <AnimatePresence mode="wait" custom={direction} initial={false}>
+                  <motion.div className="cinematic-image" key={active} custom={direction}
+                    variants={{ enter: d => ({ opacity: 0, x: d * 35, rotate: d * 4, scale: .84 }), center: { opacity: 1, x: 0, rotate: 0, scale: 1 }, exit: d => ({ opacity: 0, x: -d * 35, rotate: -d * 3, scale: .94 }) }}
+                    initial="enter" animate="center" exit="exit" transition={{ type: 'spring', stiffness: 180, damping: 19 }}>
                 {loaded[active]
                   ? <img src={photos[active]} alt={`Memory ${active + 1}`} />
                   : (
@@ -849,16 +884,23 @@ function Gallery({ onContinue }) {
                       <small>PHOTO {active + 1}</small>
                     </div>
                   )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              <p className="modal-slogan">{photoSlogans[active]}</p>
+              <AnimatePresence mode="wait">
+                <motion.p className="modal-slogan" key={active} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: .22 }}>{photoSlogans[active]}</motion.p>
+              </AnimatePresence>
 
+              <div className="memory-progress" aria-label={`${viewed.length} of 8 memories viewed`}>
+                {photos.map((_, i) => <span key={i} className={`${viewed.includes(i) ? 'seen' : ''} ${active === i ? 'current' : ''}`} />)}
+              </div>
               <div className="modal-navigation">
-                <button onClick={() => setActive((active - 1 + photos.length) % photos.length)}>
+                <button onClick={() => navigate(-1)}>
                   ← Previous
                 </button>
                 <span>{active + 1} / 8</span>
-                <button onClick={() => setActive((active + 1) % photos.length)}>
+                <button onClick={() => navigate(1)}>
                   Next →
                 </button>
               </div>

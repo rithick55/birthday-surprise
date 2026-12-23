@@ -2260,7 +2260,7 @@ button {
 
 /* ===== FIXED, FULL-SCREEN GIFT EXPLOSION ===== */
 .gift-stage { overflow: hidden; }
-.gift-stage .gift-blast {
+.gift-blast {
   position: fixed !important;
   inset: 0 !important;
   z-index: 999 !important;
@@ -2269,12 +2269,12 @@ button {
   background: radial-gradient(circle at 50% 48%, rgba(255,230,150,.38), rgba(255,79,147,.12) 28%, transparent 68%);
   animation: blast-screen-flash .75s ease-out both;
 }
-.gift-stage .blast-flash {
+.gift-blast .blast-flash {
   position: absolute; inset: 0;
   background: radial-gradient(circle at center, #fff 0%, #ffe7a0 9%, rgba(255,79,147,.5) 24%, transparent 62%);
   animation: blast-core .9s ease-out both;
 }
-.gift-stage .blast-ring {
+.gift-blast .blast-ring {
   position: absolute;
   left: 50%; top: 48%;
   width: 24px; height: 24px;
@@ -2283,7 +2283,7 @@ button {
   transform: translate(-50%,-50%) scale(.1);
   animation: blast-ring-expand 1.25s cubic-bezier(.1,.7,.2,1) var(--ring-delay) both;
 }
-.gift-stage .blast-particle {
+.gift-blast .blast-particle {
   position: absolute;
   left: 50%; top: 48%;
   width: 10px; height: 18px;
@@ -2292,16 +2292,16 @@ button {
   box-shadow: 0 0 16px var(--particle-color);
   animation: blast-shoot 1.65s cubic-bezier(.1,.7,.2,1) var(--particle-delay) both;
 }
-.gift-stage .cracker {
+.gift-blast .cracker {
   position:absolute; left:50%; top:48%;
   color:#fff2a8; font-size:clamp(28px,5vw,64px);
   text-shadow:0 0 20px #ff4f93;
   animation: cracker-pop 1.2s ease-out both;
 }
-.gift-stage .cracker-1 { --dx:180px; --dy:-150px; }
-.gift-stage .cracker-2 { --dx:-190px; --dy:-130px; }
-.gift-stage .cracker-3 { --dx:170px; --dy:160px; }
-.gift-stage .cracker-0 { --dx:-160px; --dy:170px; }
+.gift-blast .cracker-1 { --dx:180px; --dy:-150px; }
+.gift-blast .cracker-2 { --dx:-190px; --dy:-130px; }
+.gift-blast .cracker-3 { --dx:170px; --dy:160px; }
+.gift-blast .cracker-0 { --dx:-160px; --dy:170px; }
 @keyframes blast-screen-flash { 0%{opacity:0} 12%{opacity:1} 100%{opacity:0} }
 @keyframes blast-core { 0%{opacity:0;transform:scale(.1)} 20%{opacity:1} 100%{opacity:0;transform:scale(2.8)} }
 @keyframes blast-ring-expand { 0%{opacity:1;transform:translate(-50%,-50%) scale(.1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(35)} }
@@ -2401,7 +2401,7 @@ button {
   8%, 28%, 48%, 68%, 88% { transform: translate3d(-7px, 2px, 0) rotate(-.35deg); }
   18%, 38%, 58%, 78% { transform: translate3d(7px, -2px, 0) rotate(.35deg); }
 }
-.gift-stage .cracker {
+.gift-blast .cracker {
   z-index: 4;
   color: var(--cracker-color, #fff1a8);
   font-size: clamp(34px, 6vw, 76px);
@@ -2415,15 +2415,81 @@ button {
   35% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(-50% + var(--cracker-x, 0px)), calc(-50% + var(--cracker-y, 0px))) scale(.25) rotate(240deg); }
 }
-.gift-stage .blast-particle {
+.gift-blast .blast-particle {
   width: 8px; height: 22px;
   border-radius: 3px 3px 8px 8px;
   box-shadow: 0 0 8px var(--particle-color), 0 0 18px var(--particle-color);
 }
-.gift-stage .blast-ring {
+.gift-blast .blast-ring {
   border-width: 7px;
   filter: drop-shadow(0 0 12px var(--ring-color));
 }
 @media (prefers-reduced-motion: reduce) {
   .gift-stage.gift-stage-burst { animation: none; }
+}
+
+/* Cinematic memory viewer: keep the complete photo visible. */
+.gallery-cinematic {
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #38254c, #100b1c 80%);
+  border: 1px solid #f6d69a55;
+  box-shadow: 0 0 28px #e9b6ff24, inset 0 0 25px #0006;
+  touch-action: pan-y;
+}
+.cinematic-image { width: 100%; display: flex; justify-content: center; align-items: center; }
+.cinematic-image img { max-width: 100%; max-height: 60vh; width: auto; height: auto; object-fit: contain; }
+.memory-progress { display: flex; gap: 6px; justify-content: center; margin: 12px 0; }
+.memory-progress span { width: 23px; height: 4px; border-radius: 9px; background: #ffffff30; transition: background .3s, box-shadow .3s; }
+.memory-progress .seen { background: #e8bb79; }
+.memory-progress .current { background: #fff0c6; box-shadow: 0 0 10px #ffc75e; }
+@media (prefers-reduced-motion: reduce) {
+  .cinematic-image { transform: none !important; filter: none !important; }
+}
+
+/* Full-screen portal: independent of the animated gift stage on mobile. */
+.gift-blast { position: fixed !important; inset: 0 !important; z-index: 9999 !important; pointer-events: none; overflow: hidden; }
+/* Keep the memory reveal and sparkle burst inside the photo frame. */
+.gallery-cinematic { position: relative; overflow: hidden; }
+.memory-burst { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.memory-burst i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 9px var(--c); animation: memory-spark .85s ease-out var(--d) both; }
+@keyframes memory-spark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(.2); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(min(32vw, 180px)) scale(.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-burst { display: none; }
+  .gift-blast { animation: none !important; }
+  .gift-blast .blast-ring, .gift-blast .blast-particle, .gift-blast .cracker, .gift-blast .blast-flash { animation-duration: .35s !important; animation-delay: 0ms !important; }
+}
+
+/* Candles are removed from the DOM once blown; no flame can relight. */
+.cake-phase-blown .candle-flame,
+.cake-phase-cutting .candle-flame,
+.cake-phase-slice .candle-flame,
+.cake-phase-bite .candle-flame { display: none !important; }
+/* A full-viewport frosting wipe, independent of the animated screen. */
+.cake-cream-transition { position:fixed; inset:0; z-index:10000; pointer-events:none; overflow:hidden; }
+.cream-sheet { position:absolute; inset:0; width:100%; height:100%; animation:cream-spread 2.6s ease-in-out both; }
+.cream-transition-title { position:absolute; inset:0; display:grid; place-items:center; color:#8b315e; font-size:clamp(24px,6vw,52px); font-weight:800; text-shadow:0 2px 0 white; animation:cream-title 2.6s ease both; }
+@keyframes cream-spread { 0%{transform:translateY(-105%) scaleX(.85)} 38%{transform:translateY(0) scaleX(1)} 75%,100%{transform:translateY(0) scaleX(1)} }
+@keyframes cream-title { 0%,35%{opacity:0;transform:scale(.8)} 52%,85%{opacity:1;transform:scale(1)} 100%{opacity:0} }
+@media (prefers-reduced-motion:reduce) { .cream-sheet,.cream-transition-title { animation-duration:.2s; } }
+/* Keep the slice centered on small screens; one approach and one bite. */
+.cake-phase-slice .flying-cake-slice,
+.cake-phase-bite .flying-cake-slice { left:50% !important; top:50% !important; }
+.cake-phase-slice .flying-cake-slice { animation: slice-arrive 1.7s cubic-bezier(.2,.75,.2,1) both; }
+.cake-phase-bite .flying-cake-slice { animation: slice-eaten 1.1s ease-in-out both; }
+.cake-phase-bite .flying-cake-slice span { animation:none; transform:none; }
+.cake-phase-bite .flying-cake-slice:after { animation:none; content:none; }
+@keyframes slice-arrive {
+  0%{opacity:0;transform:translate(-50%,30%) scale(.2) rotate(-18deg)}
+  55%{opacity:1;transform:translate(-50%,-50%) scale(1.6) rotate(8deg)}
+  100%{opacity:1;transform:translate(-50%,-50%) scale(2) rotate(0)}
+}
+@keyframes slice-eaten {
+  0%{opacity:1;transform:translate(-50%,-50%) scale(2)}
+  25%{opacity:1;transform:translate(-50%,-50%) scale(2.2) rotate(-8deg)}
+  45%{opacity:1;transform:translate(-50%,-50%) scale(1.5) rotate(8deg)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(18deg)}
 }
