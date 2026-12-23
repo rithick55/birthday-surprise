@@ -104,42 +104,35 @@ function Fireworks({ burst = false }) {
 }
 
 function GiftBlast() {
+  const colors = ['#ffd166', '#ff4f93', '#52e5ff', '#ffffff', '#b58aff', '#ff784e']
   return (
-    <div className="gift-blast" aria-hidden="true">
-      <div className="blast-flash" />
-      {[0, 1, 2, 3, 4, 5].map(n => (
-        <span
-          className={`blast-ring blast-ring-${n}`}
-          key={n}
-          style={{
-            '--ring-delay': `${n * 90}ms`,
-            '--ring-color': ['#FFD166', '#FF4F93', '#00D4FF', '#fff1a8'][n % 4]
-          }}
-        />
-      ))}
-      {Array.from({ length: 12 }, (_, n) => (
-        <span
-          className={`cracker cracker-${n}`}
-          key={n}
-          style={{
-            '--cracker-x': `${Math.cos(n * Math.PI / 6) * (150 + (n % 3) * 55)}px`,
-            '--cracker-y': `${Math.sin(n * Math.PI / 6) * (130 + (n % 4) * 45)}px`,
-            '--cracker-delay': `${(n % 4) * 110}ms`,
-            '--cracker-color': ['#fff1a8', '#ff4f93', '#00d4ff', '#a8ffcf'][n % 4]
-          }}
-        >✹</span>
-      ))}
-      {Array.from({ length: 48 }, (_, i) => (
-        <i
-          className="blast-particle"
-          key={i}
-          style={{
-            '--particle-angle': `${i * 7.5}deg`,
-            '--particle-delay': `${(i % 8) * 12}ms`,
-            '--particle-color': ['#FFD166', '#FF4F93', '#00D4FF', '#FFFFFF', '#2EC4B6'][i % 5]
-          }}
-        />
-      ))}
+    <div className="mega-blast" aria-hidden="true">
+      <div className="mega-flash" />
+      {[0, 1, 2].map(i => <div key={i} className="mega-ring" style={{'--delay': `${i * 130}ms`}} />)}
+      {Array.from({ length: 72 }, (_, i) => {
+        const angle = i * Math.PI * 2 / 72
+        const radius = 0.65 + (i % 5) * .14
+        return <i key={i} className="mega-spark" style={{
+          '--x': `${Math.cos(angle) * 65 * radius}vw`,
+          '--y': `${Math.sin(angle) * 65 * radius}vh`,
+          '--color': colors[i % colors.length], '--delay': `${(i % 6) * 24}ms`,
+          '--spin': `${i % 2 ? 320 : -320}deg`
+        }} />
+      })}
+      {Array.from({ length: 12 }, (_, i) => {
+        const angle = i * Math.PI / 6
+        return <span key={i} className="mega-cracker" style={{
+          '--x': `${Math.cos(angle) * 40}vw`, '--y': `${Math.sin(angle) * 38}vh`,
+          '--color': colors[i % colors.length], '--delay': `${100 + (i % 4) * 100}ms`
+        }}>✹</span>
+      })}
+      {Array.from({ length: 10 }, (_, i) => {
+        const angle = i * Math.PI / 5
+        return <span key={i} className="mega-ribbon" style={{
+          '--x': `${Math.cos(angle) * 60}vw`, '--y': `${Math.sin(angle) * 50}vh`,
+          '--color': colors[i % colors.length], '--spin': `${i % 2 ? 540 : -540}deg`
+        }} />
+      })}
     </div>
   )
 }
@@ -735,6 +728,7 @@ function Gallery({ onContinue }) {
   const [active, setActive] = useState(null)
   const [loaded, setLoaded] = useState({})
   const [viewed, setViewed] = useState([])
+  const [showNext, setShowNext] = useState(false)
 
   const [direction, setDirection] = useState(1)
   const touchStart = useRef(null)
@@ -743,6 +737,11 @@ function Gallery({ onContinue }) {
   const navigate = delta => {
     setDirection(delta)
     if (active === null) return
+    if (showNext) return
+    if (active === photos.length - 1 && delta > 0) {
+      setShowNext(true)
+      return
+    }
     const next = (active + delta + photos.length) % photos.length
     setActive(next)
     setViewed(previous => previous.includes(next) ? previous : [...previous, next])
@@ -756,14 +755,19 @@ function Gallery({ onContinue }) {
 
   useEffect(() => {
     const close = e => {
-      if (e.key === 'Escape') setActive(null)
+      if (e.key === 'Escape') {
+        if (showNext) setShowNext(false)
+        else setActive(null)
+        return
+      }
+      if (showNext) return
       if (e.key === 'ArrowRight') navigate(1)
       if (e.key === 'ArrowLeft') navigate(-1)
     }
 
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
-  }, [active])
+  }, [active, showNext])
 
   return (
     <motion.main
@@ -823,7 +827,7 @@ function Gallery({ onContinue }) {
 
       <button
         className={`primary-button gallery-next ${!allViewed ? 'button-locked' : ''}`}
-        onClick={() => allViewed && onContinue()}
+        onClick={() => allViewed && setShowNext(true)}
         disabled={!allViewed}
         aria-disabled={!allViewed}
       >
@@ -831,6 +835,22 @@ function Gallery({ onContinue }) {
         {allViewed ? <ArrowRight size={17} /> : <LockKeyhole size={16} />}
       </button>
 
+      <AnimatePresence>
+        {showNext && (
+          <motion.div className="memory-confirm-backdrop" initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}}>
+            <motion.div className="memory-confirm" role="dialog" aria-modal="true" aria-labelledby="memory-confirm-title"
+              initial={{scale: .8, y: 24}} animate={{scale: 1, y: 0}} exit={{scale: .9, opacity: 0}}>
+              <div className="memory-confirm-icon">✨</div>
+              <h2 id="memory-confirm-title">Reached the last memory!</h2>
+              <p>Ready for the final birthday wishes?</p>
+              <div className="memory-confirm-actions">
+                <button className="primary-button" onClick={onContinue}>Next page <ArrowRight size={16} /></button>
+                <button className="memory-stay" onClick={() => setShowNext(false)}>Stay here</button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {active !== null && (
           <motion.div
@@ -852,7 +872,7 @@ function Gallery({ onContinue }) {
             >
               <button
                 className="modal-close"
-                onClick={() => setActive(null)}
+                onClick={() => { setActive(null); setShowNext(false) }}
                 aria-label="Close"
               >
                 <X size={20} />
@@ -964,7 +984,7 @@ export default function App() {
   const [stage, setStage] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [audioAvailable, setAudioAvailable] = useState(true)
-  const [theme, setTheme] = useState('midnight')
+  const [theme, setTheme] = useState('pink-gold')
   const audioRef = useRef(null)
 
   const startMusic = async () => {
@@ -998,7 +1018,7 @@ export default function App() {
   ]
 
   return (
-    <div className="app-shell" data-theme={theme}>
+    <div className={`app-shell ${stage >= 3 ? 'memory-world' : ''}`} data-theme={theme}>
       <audio
         ref={audioRef}
         src="/music/birthday.mp3"

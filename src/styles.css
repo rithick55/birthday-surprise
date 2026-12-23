@@ -2493,3 +2493,43 @@ button {
   45%{opacity:1;transform:translate(-50%,-50%) scale(1.5) rotate(8deg)}
   100%{opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(18deg)}
 }
+
+/* Full-viewport gift explosion: portal to body, independent of mobile screen clipping. */
+.mega-blast { position:fixed; inset:0; z-index:10001; overflow:hidden; pointer-events:none; isolation:isolate; }
+.mega-flash { position:absolute; inset:0; background:radial-gradient(circle at center, #fff 0%, #ffe29b 14%, #ff69ac 32%, transparent 75%); animation:mega-flash 1.5s ease-out both; }
+.mega-ring { position:absolute; left:50%; top:50%; width:20vmin; height:20vmin; border:6px solid #ffe19b; border-radius:50%; animation:mega-ring 1.35s ease-out var(--delay) both; }
+.mega-spark,.mega-cracker,.mega-ribbon { position:absolute; left:50%; top:50%; }
+.mega-spark { width:9px; height:20px; border-radius:50%; background:var(--color); box-shadow:0 0 12px 3px var(--color); animation:mega-fly 1.8s cubic-bezier(.12,.65,.25,1) var(--delay) both; }
+.mega-cracker { color:var(--color); font-size:clamp(38px,10vw,100px); line-height:1; text-shadow:0 0 12px white,0 0 28px var(--color); animation:mega-fly 1.65s ease-out var(--delay) both; }
+.mega-ribbon { width:16px; height:42px; border-radius:3px; background:linear-gradient(90deg,#fff8,var(--color),var(--color)); animation:mega-fly 1.9s ease-out both; }
+@keyframes mega-flash { 0%{opacity:0} 12%{opacity:1} 100%{opacity:0} }
+@keyframes mega-ring { 0%{opacity:1;transform:translate(-50%,-50%) scale(.1)} 100%{opacity:0;transform:translate(-50%,-50%) scale(12)} }
+@keyframes mega-fly { 0%{opacity:0;transform:translate(-50%,-50%) scale(.15)} 12%{opacity:1} 70%{opacity:1} 100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--spin,180deg)) scale(.5)} }
+/* A new luminous memory world after the cake wipe. */
+.app-shell.memory-world { background:radial-gradient(ellipse at 12% 10%,#80559e 0%,transparent 40%),radial-gradient(ellipse at 90% 30%,#a44b82 0%,transparent 42%),linear-gradient(155deg,#291642,#3d2059 48%,#17142e 100%); }
+.memory-world .gallery-screen,.memory-world .celebration-screen { animation:memory-arrive .8s cubic-bezier(.2,.7,.2,1) both; }
+.memory-world .photo-frame { border-color:#f8c9e9; box-shadow:0 8px 30px #1c0b35aa,0 0 15px #ef9bc744; }
+.memory-world .photo-modal { background:linear-gradient(145deg,#503264,#241a3d); border:1px solid #f6c8e5; }
+@keyframes memory-arrive { from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(5px)} to{opacity:1;transform:none;filter:none} }
+.memory-confirm-backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:20px; background:#140b27bb; backdrop-filter:blur(7px); }
+.memory-confirm { width:min(100%,420px); padding:32px 24px; text-align:center; border-radius:28px; border:1px solid #f7c5e4; background:linear-gradient(145deg,#67385e,#2c1a46); box-shadow:0 20px 70px #140b27aa,0 0 35px #f4a7d044; color:white; }
+.memory-confirm-icon { font-size:42px; }
+.memory-confirm h2 { font-family:'Playfair Display',serif; color:#ffe0ed; }
+.memory-confirm p { color:#f6d7e9; }
+.memory-confirm-actions { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:22px; }
+.memory-stay { background:transparent; color:white; border:1px solid #ffffff70; border-radius:30px; padding:12px 22px; }
+@media (prefers-reduced-motion:reduce) {
+ .mega-spark,.mega-cracker,.mega-ribbon,.mega-ring { display:none; }
+ .mega-flash { animation-duration:.3s; }
+ .memory-world .gallery-screen { animation:none; }
+}
+/* Scatter the gift itself as the fireworks fill the viewport. */
+.gift-button.gift-opened { overflow:visible !important; }
+.gift-opened .gift-lid,.gift-opened .gift-bow { animation:gift-lid-away 1.2s ease-out both !important; }
+.gift-opened .gift-box { animation:gift-box-away 1.2s ease-out both !important; }
+@keyframes gift-lid-away { 0%{opacity:1;transform:translate(0,0) rotate(0)} 100%{opacity:0;transform:translate(100px,-170px) rotate(65deg) scale(.4)} }
+@keyframes gift-box-away { 0%{opacity:1;transform:scale(1)} 35%{opacity:1;transform:scale(1.25)} 100%{opacity:0;transform:translate(-60px,90px) rotate(-35deg) scale(.35)} }
+@media (prefers-reduced-motion:reduce) { .gift-opened .gift-lid,.gift-opened .gift-bow,.gift-opened .gift-box { animation:none !important; } }
+
+/* Show the choice above the open eighth photo. */
+.memory-confirm-backdrop { z-index: 1000; }
